@@ -91,6 +91,8 @@ class WebSocketConfig implements WebSocketConfigurer {
     
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        // Note: setAllowedOrigins("*") is used for demo purposes only.
+        // In production, restrict to specific trusted origins.
         registry.addHandler(webSocketHandler, "/ws").setAllowedOrigins("*");
     }
 }

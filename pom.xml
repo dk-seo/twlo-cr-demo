@@ -17,7 +17,7 @@
     <packaging>jar</packaging>
 
     <name>Twilio ConversationRelay Demo</name>
-    <description>Simple demo app for Twilio ConversationRelay using Java 21 and Spring Boot</description>
+    <description>Simple demo app for Twilio ConversationRelay using Spring Boot 3.2+ and Java 17+</description>
 
     <properties>
         <java.version>17</java.version>

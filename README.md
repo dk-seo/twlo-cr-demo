@@ -1,11 +1,11 @@
 # twlo-cr-demo
 Twilio ConversationRelay Demo
 
-## Twilio ConversationRelay Demo (Java 21 + Spring Boot)
+## Twilio ConversationRelay Demo (Java 17+ / Spring Boot)
 
-This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java 21, Spring Boot 3.2+, and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
+This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Spring Boot 3.2+ and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
 
-**Note**: This project uses Spring Boot 3.2.1 and targets Java 21 with minimal dependencies.
+**Note**: This project uses Spring Boot 3.2.1 and requires Java 17+ (works with Java 21).
 
 ## Features
 
@@ -21,7 +21,7 @@ This is a simple demo application for [Twilio ConversationRelay](https://www.twi
 
 To use this application, you will need:
 
-- **Java 21**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or [OpenJDK](https://jdk.java.net/21/)
+- **Java 17+**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/) or [OpenJDK](https://jdk.java.net/) (Java 17, 21, or newer)
 - **Maven 3.6+**: Download from [Apache Maven](https://maven.apache.org/download.cgi)
 - **A Twilio Account**: Sign up for a free trial [here](https://www.twilio.com/try-twilio)
 - **A Twilio Number with Voice Capabilities**: [Instructions to purchase a number](https://help.twilio.com/articles/223135247-How-to-Search-for-and-Buy-a-Twilio-Phone-Number-from-Console)

@@ -1,26 +1,27 @@
 # twlo-cr-demo
 Twilio ConversationRelay Demo
 
-## Twilio ConversationRelay Demo (Java 17+ / Maven)
+## Twilio ConversationRelay Demo (Java 21 + Spring Boot)
 
-This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
+This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java 21, Spring Boot 3.2+, and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
 
-**Note**: This project targets Java 17+ for maximum compatibility. It can run on Java 17, 21, or newer versions.
+**Note**: This project uses Spring Boot 3.2.1 and targets Java 21 with minimal dependencies.
 
 ## Features
 
-- 🎯 Simple ConversationRelay implementation in Java 21
+- 🎯 Simple ConversationRelay implementation with Spring Boot 3.2+
 - 🚀 Uses Maven for dependency management
-- 📡 WebSocket support for real-time conversation
+- 📡 Spring WebSocket support for real-time conversation
 - 🔧 No OpenAI or external AI required - uses simple keyword-based responses
 - 🌐 Supports GitHub Codespaces as a webhook server (no ngrok needed!)
 - 💬 Handles setup, prompt, and interrupt message types
+- ⚡ Minimal dependencies - only Spring Boot Web and WebSocket starters
 
 ## Prerequisites
 
 To use this application, you will need:
 
-- **Java 17+**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/) or [OpenJDK](https://jdk.java.net/) (Java 17, 21, or newer)
+- **Java 21**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or [OpenJDK](https://jdk.java.net/21/)
 - **Maven 3.6+**: Download from [Apache Maven](https://maven.apache.org/download.cgi)
 - **A Twilio Account**: Sign up for a free trial [here](https://www.twilio.com/try-twilio)
 - **A Twilio Number with Voice Capabilities**: [Instructions to purchase a number](https://help.twilio.com/articles/223135247-How-to-Search-for-and-Buy-a-Twilio-Phone-Number-from-Console)
@@ -39,14 +40,20 @@ GitHub Codespaces provides a cloud-based development environment with a public U
    - Or check the "Ports" tab in VS Code and copy the forwarded address
 
 3. **Configure Environment Variables**:
+   
+   Spring Boot reads configuration from environment variables or `application.properties`.
+   
+   Set environment variables:
    ```bash
-   cp .env.example .env
+   export DOMAIN="<your-codespace-name>-8080.app.github.dev"
+   export PORT=8080  # optional, defaults to 8080
    ```
-   Edit `.env` and set:
+   
+   Or create a `.env` file (not used by Spring Boot directly, but can be loaded externally):
    ```
-   DOMAIN="<your-codespace-name>-8080.app.github.dev"
+   DOMAIN=<your-codespace-name>-8080.app.github.dev
+   PORT=8080
    ```
-   (Remove the `https://` prefix)
 
 4. **Make Sure Port 8080 is Public**:
    - Go to the "Ports" tab in VS Code
@@ -181,13 +188,13 @@ Setting `"last": true` indicates this is the final part of the response (no stre
 
 ```
 ┌──────────────┐         ┌──────────────┐         ┌──────────────────┐
-│  Twilio      │  HTTP   │   /twiml     │         │  Java Server     │
-│  Phone Call  ├────────>│   Endpoint   │         │  (Port 8080)     │
-│              │         └──────────────┘         │                  │
-└──────────────┘                                  │  - Javalin       │
-                                                  │  - WebSocket     │
-┌──────────────┐         ┌──────────────┐         │  - Simple AI     │
-│  Twilio      │   WSS   │   /ws        │         │                  │
+│  Twilio      │  HTTP   │   /twiml     │         │  Spring Boot     │
+│  Phone Call  ├────────>│   Endpoint   │         │  Server          │
+│              │         └──────────────┘         │  (Port 8080)     │
+└──────────────┘                                  │                  │
+                                                  │  - Spring Web    │
+┌──────────────┐         ┌──────────────┐         │  - WebSocket     │
+│  Twilio      │   WSS   │   /ws        │         │  - Simple AI     │
 │  Media       │<───────>│   WebSocket  │<────────┤                  │
 │  Stream      │         └──────────────┘         └──────────────────┘
 └──────────────┘
@@ -197,16 +204,17 @@ Setting `"last": true` indicates this is the final part of the response (no stre
 
 ```
 .
-├── pom.xml                                 # Maven configuration
+├── pom.xml                                    # Maven configuration (Spring Boot)
 ├── src/
 │   └── main/
 │       ├── java/
 │       │   └── com/twilio/demo/
-│       │       └── ConversationRelayServer.java  # Main application
+│       │       └── ConversationRelayServer.java  # Spring Boot application
 │       └── resources/
-├── .env.example                            # Example environment variables
-├── .gitignore                              # Git ignore patterns
-└── README.md                               # This file
+│           └── application.properties         # Spring Boot configuration
+├── .env.example                               # Example environment variables
+├── .gitignore                                 # Git ignore patterns
+└── README.md                                  # This file
 ```
 
 ## Customization

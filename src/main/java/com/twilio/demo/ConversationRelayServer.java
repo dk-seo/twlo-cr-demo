@@ -1,182 +1,190 @@
 package com.twilio.demo;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import io.github.cdimascio.dotenv.Dotenv;
-import io.javalin.Javalin;
-import io.javalin.websocket.WsConfig;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.config.annotation.EnableWebSocket;
+import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Simple Twilio ConversationRelay demo application using Java 21.
+ * Simple Twilio ConversationRelay demo application using Java 21 and Spring Boot.
  * This app demonstrates how to handle ConversationRelay without OpenAI,
  * providing simple echo and informative responses.
  */
+@SpringBootApplication
 public class ConversationRelayServer {
     private static final Logger logger = LoggerFactory.getLogger(ConversationRelayServer.class);
-    private static final Gson gson = new Gson();
+
+    public static void main(String[] args) {
+        SpringApplication.run(ConversationRelayServer.class, args);
+    }
+}
+
+@RestController
+class TwiMLController {
+    private static final Logger logger = LoggerFactory.getLogger(TwiMLController.class);
     
-    // Configuration
-    private static final int PORT;
-    private static final String DOMAIN;
-    private static final String WS_URL;
+    @Value("${app.domain:localhost:8080}")
+    private String domain;
+    
     private static final String WELCOME_GREETING = 
         "Hi! I am a voice assistant powered by Twilio ConversationRelay. " +
         "This is a simple demo without AI. Ask me something!";
     
-    // Store conversation sessions by callSid
-    private static final Map<String, ConversationSession> sessions = new ConcurrentHashMap<>();
-    
-    static {
-        // Load environment variables
-        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
-        PORT = Integer.parseInt(dotenv.get("PORT", "8080"));
-        DOMAIN = dotenv.get("DOMAIN", "localhost:8080");
-        WS_URL = String.format("wss://%s/ws", DOMAIN);
-        
-        logger.info("Loaded configuration:");
-        logger.info("  PORT: {}", PORT);
-        logger.info("  DOMAIN: {}", DOMAIN);
-        logger.info("  WS_URL: {}", WS_URL);
+    @GetMapping("/")
+    public String health() {
+        return "Twilio ConversationRelay Demo Server is running!";
     }
     
-    public static void main(String[] args) {
-        Javalin app = Javalin.create(config -> {
-            config.showJavalinBanner = false;
-        }).start(PORT);
-        
-        // TwiML endpoint - returns ConversationRelay connection XML
-        app.get("/twiml", ctx -> {
-            String twiml = String.format("""
-                <?xml version="1.0" encoding="UTF-8"?>
-                <Response>
-                  <Connect>
-                    <ConversationRelay url="%s" welcomeGreeting="%s" />
-                  </Connect>
-                </Response>
-                """, WS_URL, WELCOME_GREETING);
-            
-            ctx.contentType("text/xml").result(twiml);
-            logger.info("Served TwiML for incoming call");
-        });
-        
-        app.post("/twiml", ctx -> {
-            String twiml = String.format("""
-                <?xml version="1.0" encoding="UTF-8"?>
-                <Response>
-                  <Connect>
-                    <ConversationRelay url="%s" welcomeGreeting="%s" />
-                  </Connect>
-                </Response>
-                """, WS_URL, WELCOME_GREETING);
-            
-            ctx.contentType("text/xml").result(twiml);
-            logger.info("Served TwiML for incoming call");
-        });
-        
-        // WebSocket endpoint for ConversationRelay
-        app.ws("/ws", ws -> {
-            ws.onConnect(ctx -> {
-                logger.info("WebSocket connection established");
-            });
-            
-            ws.onMessage(ctx -> {
-                try {
-                    String message = ctx.message();
-                    JsonObject json = gson.fromJson(message, JsonObject.class);
-                    String type = json.get("type").getAsString();
-                    
-                    switch (type) {
-                        case "setup":
-                            handleSetup(ctx, json);
-                            break;
-                        case "prompt":
-                            handlePrompt(ctx, json);
-                            break;
-                        case "interrupt":
-                            handleInterrupt(ctx, json);
-                            break;
-                        default:
-                            logger.warn("Unknown message type received: {}", type);
-                            break;
-                    }
-                } catch (Exception e) {
-                    logger.error("Error processing WebSocket message", e);
-                }
-            });
-            
-            ws.onClose(ctx -> {
-                String callSid = ctx.attribute("callSid");
-                if (callSid != null) {
-                    sessions.remove(callSid);
-                    logger.info("WebSocket closed for call: {}", callSid);
-                }
-            });
-            
-            ws.onError(ctx -> {
-                logger.error("WebSocket error", ctx.error());
-            });
-        });
-        
-        // Health check endpoint
-        app.get("/", ctx -> ctx.result("Twilio ConversationRelay Demo Server is running!"));
-        
-        logger.info("Server started on port {} - WebSocket available at {}", PORT, WS_URL);
-        logger.info("Configure your Twilio phone number to: https://{}/twiml", DOMAIN);
+    @GetMapping(value = "/twiml", produces = MediaType.APPLICATION_XML_VALUE)
+    public String getTwiml() {
+        logger.info("Served TwiML for incoming call");
+        return generateTwiML();
     }
     
-    private static void handleSetup(io.javalin.websocket.WsMessageContext ctx, JsonObject json) {
-        String callSid = json.get("callSid").getAsString();
-        ctx.attribute("callSid", callSid);
+    @PostMapping(value = "/twiml", produces = MediaType.APPLICATION_XML_VALUE)
+    public String postTwiml() {
+        logger.info("Served TwiML for incoming call");
+        return generateTwiML();
+    }
+    
+    private String generateTwiML() {
+        String wsUrl = String.format("wss://%s/ws", domain);
+        return String.format("""
+            <?xml version="1.0" encoding="UTF-8"?>
+            <Response>
+              <Connect>
+                <ConversationRelay url="%s" welcomeGreeting="%s" />
+              </Connect>
+            </Response>
+            """, wsUrl, WELCOME_GREETING);
+    }
+}
+
+@Configuration
+@EnableWebSocket
+class WebSocketConfig implements WebSocketConfigurer {
+    private final ConversationRelayWebSocketHandler webSocketHandler;
+    
+    public WebSocketConfig(ConversationRelayWebSocketHandler webSocketHandler) {
+        this.webSocketHandler = webSocketHandler;
+    }
+    
+    @Override
+    public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
+        registry.addHandler(webSocketHandler, "/ws").setAllowedOrigins("*");
+    }
+}
+
+@Component
+class ConversationRelayWebSocketHandler extends TextWebSocketHandler {
+    private static final Logger logger = LoggerFactory.getLogger(ConversationRelayWebSocketHandler.class);
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<String, ConversationSession> sessions = new ConcurrentHashMap<>();
+    private final Map<WebSocketSession, String> sessionToCallSid = new ConcurrentHashMap<>();
+    
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) {
+        logger.info("WebSocket connection established: {}", session.getId());
+    }
+    
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+        try {
+            JsonNode json = objectMapper.readTree(message.getPayload());
+            String type = json.get("type").asText();
+            
+            switch (type) {
+                case "setup" -> handleSetup(session, json);
+                case "prompt" -> handlePrompt(session, json);
+                case "interrupt" -> handleInterrupt(session, json);
+                default -> logger.warn("Unknown message type received: {}", type);
+            }
+        } catch (Exception e) {
+            logger.error("Error processing WebSocket message", e);
+        }
+    }
+    
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        String callSid = sessionToCallSid.remove(session);
+        if (callSid != null) {
+            sessions.remove(callSid);
+            logger.info("WebSocket closed for call: {}", callSid);
+        }
+    }
+    
+    @Override
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
+        logger.error("WebSocket error for session: {}", session.getId(), exception);
+    }
+    
+    private void handleSetup(WebSocketSession session, JsonNode json) {
+        String callSid = json.get("callSid").asText();
+        sessionToCallSid.put(session, callSid);
         
-        ConversationSession session = new ConversationSession(callSid);
-        sessions.put(callSid, session);
+        ConversationSession convSession = new ConversationSession(callSid);
+        sessions.put(callSid, convSession);
         
         logger.info("Setup completed for call: {}", callSid);
     }
     
-    private static void handlePrompt(io.javalin.websocket.WsMessageContext ctx, JsonObject json) {
-        String callSid = ctx.attribute("callSid");
-        String voicePrompt = json.get("voicePrompt").getAsString();
+    private void handlePrompt(WebSocketSession session, JsonNode json) throws Exception {
+        String callSid = sessionToCallSid.get(session);
+        String voicePrompt = json.get("voicePrompt").asText();
         
         logger.info("Processing prompt for call {}: {}", callSid, voicePrompt);
         
-        ConversationSession session = sessions.get(callSid);
-        if (session != null) {
-            session.addUserMessage(voicePrompt);
+        ConversationSession convSession = sessions.get(callSid);
+        if (convSession != null) {
+            convSession.addUserMessage(voicePrompt);
             
             // Generate simple response without AI
-            String response = generateSimpleResponse(voicePrompt, session);
-            session.addAssistantMessage(response);
+            String response = generateSimpleResponse(voicePrompt, convSession);
+            convSession.addAssistantMessage(response);
             
             // Send response back to Twilio
-            JsonObject responseJson = new JsonObject();
-            responseJson.addProperty("type", "text");
-            responseJson.addProperty("token", response);
-            responseJson.addProperty("last", true);
+            ObjectNode responseJson = objectMapper.createObjectNode();
+            responseJson.put("type", "text");
+            responseJson.put("token", response);
+            responseJson.put("last", true);
             
-            ctx.send(gson.toJson(responseJson));
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(responseJson)));
             logger.info("Sent response for call {}: {}", callSid, response);
         } else {
             logger.warn("No session found for call: {}", callSid);
         }
     }
     
-    private static void handleInterrupt(io.javalin.websocket.WsMessageContext ctx, JsonObject json) {
-        String callSid = ctx.attribute("callSid");
+    private void handleInterrupt(WebSocketSession session, JsonNode json) {
+        String callSid = sessionToCallSid.get(session);
         logger.info("Handling interruption for call: {}", callSid);
-        // In a real implementation, you might want to stop any ongoing processing
     }
     
     /**
      * Generate a simple response without AI.
      * This implementation provides basic responses based on keywords.
      */
-    private static String generateSimpleResponse(String prompt, ConversationSession session) {
+    private String generateSimpleResponse(String prompt, ConversationSession session) {
         String lowerPrompt = prompt.toLowerCase();
         
         // Simple keyword-based responses
@@ -216,11 +224,10 @@ public class ConversationRelayServer {
         
         public void addUserMessage(String message) {
             messageCount++;
-            logger.debug("User message #{} for call {}: {}", messageCount, callSid, message);
         }
         
         public void addAssistantMessage(String message) {
-            logger.debug("Assistant message #{} for call {}: {}", messageCount, callSid, message);
+            // Track assistant messages if needed
         }
         
         public int getMessageCount() {

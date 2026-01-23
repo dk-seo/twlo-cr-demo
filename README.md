@@ -1,11 +1,11 @@
 # twlo-cr-demo
 Twilio ConversationRelay Demo
 
-## Twilio ConversationRelay Demo (Java 21 + Maven)
+## Twilio ConversationRelay Demo (Java 17+ / Maven)
 
-This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java 21 and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
+This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
 
-**Note**: This project is designed for Java 21 but is compatible with Java 17+.
+**Note**: This project targets Java 17+ for maximum compatibility. It can run on Java 17, 21, or newer versions.
 
 ## Features
 
@@ -20,7 +20,7 @@ This is a simple demo application for [Twilio ConversationRelay](https://www.twi
 
 To use this application, you will need:
 
-- **Java 21**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or [OpenJDK](https://jdk.java.net/21/) (Java 17+ also works)
+- **Java 17+**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/) or [OpenJDK](https://jdk.java.net/) (Java 17, 21, or newer)
 - **Maven 3.6+**: Download from [Apache Maven](https://maven.apache.org/download.cgi)
 - **A Twilio Account**: Sign up for a free trial [here](https://www.twilio.com/try-twilio)
 - **A Twilio Number with Voice Capabilities**: [Instructions to purchase a number](https://help.twilio.com/articles/223135247-How-to-Search-for-and-Buy-a-Twilio-Phone-Number-from-Console)
@@ -116,8 +116,8 @@ You should see output similar to:
 ```
 [main] INFO com.twilio.demo.ConversationRelayServer - Loaded configuration:
 [main] INFO com.twilio.demo.ConversationRelayServer -   PORT: 8080
-[main] INFO com.twilio.demo.ConversationRelayServer -   DOMAIN: your-domain.githubpreview.dev
-[main] INFO com.twilio.demo.ConversationRelayServer -   WS_URL: wss://your-domain.githubpreview.dev/ws
+[main] INFO com.twilio.demo.ConversationRelayServer -   DOMAIN: your-domain.app.github.dev
+[main] INFO com.twilio.demo.ConversationRelayServer -   WS_URL: wss://your-domain.app.github.dev/ws
 [main] INFO com.twilio.demo.ConversationRelayServer - Server started on port 8080
 ```
 

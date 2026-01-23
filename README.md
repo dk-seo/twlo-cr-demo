@@ -5,6 +5,8 @@ Twilio ConversationRelay Demo
 
 This is a simple demo application for [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay) using Java 21 and Maven. Unlike other demos that use OpenAI, this implementation provides simple, built-in responses to demonstrate how ConversationRelay works without requiring external AI services.
 
+**Note**: This project is designed for Java 21 but is compatible with Java 17+.
+
 ## Features
 
 - 🎯 Simple ConversationRelay implementation in Java 21
@@ -18,7 +20,7 @@ This is a simple demo application for [Twilio ConversationRelay](https://www.twi
 
 To use this application, you will need:
 
-- **Java 21**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or [OpenJDK](https://jdk.java.net/21/)
+- **Java 21**: Download from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or [OpenJDK](https://jdk.java.net/21/) (Java 17+ also works)
 - **Maven 3.6+**: Download from [Apache Maven](https://maven.apache.org/download.cgi)
 - **A Twilio Account**: Sign up for a free trial [here](https://www.twilio.com/try-twilio)
 - **A Twilio Number with Voice Capabilities**: [Instructions to purchase a number](https://help.twilio.com/articles/223135247-How-to-Search-for-and-Buy-a-Twilio-Phone-Number-from-Console)
@@ -90,6 +92,14 @@ mvn clean package
 This creates an executable JAR file in the `target/` directory.
 
 ### Run the server
+
+Using the run script (easiest):
+
+```bash
+./run.sh
+```
+
+Or run directly with Java:
 
 ```bash
 java -jar target/conversation-relay-demo-1.0.0.jar

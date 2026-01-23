@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>Twilio ConversationRelay Demo</name>
-    <description>Simple demo app for Twilio ConversationRelay using Java 21</description>
+    <description>Simple demo app for Twilio ConversationRelay using Java 17+</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

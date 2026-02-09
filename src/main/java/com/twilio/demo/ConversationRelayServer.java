@@ -111,7 +111,7 @@ class ConversationRelayWebSocketHandler extends TextWebSocketHandler {
     
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        logger.info("Received message payload: {}", message.getPayload());
+        logger.debug("Received message payload: {}", message.getPayload());
         try {
             JsonNode json = objectMapper.readTree(message.getPayload());
             String type = json.get("type").asText();
